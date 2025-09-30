@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Python Customer Support Chatbot</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+    <div id="chat-container">
+        <h2>Python Customer Support Chatbot</h2>
+        <div id="chatbox"></div>
+        <div id="input-container">
+            <input id="user-input" type="text" placeholder="Type here..." autofocus />
+            <button onclick="sendMessage()">Send</button>
+        </div>
+        <button id="clear-btn" onclick="clearChat()">Clear Chat</button>
+    </div>
+
+    <script>
+        function sendMessage() {
+            let userInput = document.getElementById("user-input").value;
+            if (!userInput.trim()) return;
+
+            let chatbox = document.getElementById("chatbox");
+            let time = new Date().toLocaleTimeString();
+
+            // Add user message
+            chatbox.innerHTML += `<div class='user'><b>You:</b> ${userInput} <span class='timestamp'>${time}</span></div>`;
+
+            // Show typing indicator
+            chatbox.innerHTML += `<div id="typing" class="bot"><i>Bot is typing...</i></div>`;
+            chatbox.scrollTop = chatbox.scrollHeight;
+
+            fetch("/get?msg=" + encodeURIComponent(userInput))
+                .then(response => response.text())
+                .then(data => {
+                    // Remove typing indicator
+                    let typingElem = document.getElementById("typing");
+                    if(typingElem) typingElem.remove();
+
+                    // Add bot response
+                    chatbox.innerHTML += `<div class='bot'><b>Bot:</b> ${data}</div>`;
+                    chatbox.scrollTop = chatbox.scrollHeight;
+                });
+
+            document.getElementById("user-input").value = "";
+        }
+
+        function clearChat() {
+            document.getElementById("chatbox").innerHTML = "";
+        }
+
+        document.getElementById("user-input").addEventListener("keydown", function (e) {
+            if (e.key === "Enter") sendMessage();
+        });
+    </script>
+</body>
+</html>
